@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Interpolasi</title>
+<style>
+    body {
+        font-family: "Segoe UI", sans-serif;
+        background: #f3f6fa;
+        margin: 0;
+        padding: 0;
+    }
+    header {
+        background: linear-gradient(90deg, #4e73df, #224abe);
+        color: white;
+        padding: 18px;
+        text-align: center;
+        font-size: 24px;
+        font-weight: bold;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .container {
+        max-width: 900px;
+        margin: 30px auto;
+        padding: 20px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+        margin-top: 30px;
+        border-left: 6px solid #4e73df;
+        padding-left: 10px;
+        color: #2e2e2e;
+    }
+    label {
+        font-weight: bold;
+        display: block;
+        margin-top: 12px;
+    }
+    input, select, button, textarea {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #c3c6d1;
+        margin-top: 6px;
+        font-size: 15px;
+    }
+    button {
+        background: #4e73df;
+        color: white;
+        border: none;
+        cursor: pointer;
+        transition: 0.25s;
+        font-weight: bold;
+        margin-top: 15px;
+    }
+    button:hover {
+        background: #2e59d9;
+    }
+    textarea {
+        height: 150px;
+    }
+</style>
+</head>
+<body>
+
+<header>Interpolasi Linier, Kuadrat, dan Lagrange</header>
+
+<div class="container">
+
+    <h2>Input Data</h2>
+    <label>Data X (pisahkan dengan koma)</label>
+    <input id="xdata" placeholder="misal: 1,2,3,4">
+
+    <label>Data Y (pisahkan dengan koma)</label>
+    <input id="ydata" placeholder="misal: 2,4,6,8">
+
+    <label>Nilai x yang ingin dicari</label>
+    <input id="xt" placeholder="misal: 2.5">
+
+    <label>Metode Interpolasi</label>
+    <select id="metode">
+        <option value="linier">Linier</option>
+        <option value="kuadrat">Kuadrat / Polinomial Orde-2</option>
+        <option value="lagrange">Lagrange</option>
+    </select>
+
+    <button onclick="hitungInterpolasi()">Hitung</button>
+
+    <h2>Output</h2>
+    <textarea id="output" readonly></textarea>
+
+</div>
+
+<script>
+function parseArr(str){
+    return str.split(',').map(Number);
+}
+
+function interpolasiLinier(x, y, xt){
+    for(let i=0;i<x.length-1;i++){
+        if(xt >= x[i] && xt <= x[i+1]){
+            let m = (y[i+1] - y[i]) / (x[i+1] - x[i]);
+            return y[i] + m*(xt - x[i]);
+        }
+    }
+    return null;
+}
+
+function interpolasiKuadrat(x, y, xt){
+    if(x.length < 3) return null;
+
+    let x0=x[0], x1=x[1], x2=x[2];
+    let y0=y[0], y1=y[1], y2=y[2];
+
+    let a0 = y0;
+    let a1 = (y1 - y0) / (x1 - x0);
+    let a2 = ( ((y2-y0)/(x2-x0)) - a1 ) / (x2-x1);
+
+    return a0 + a1*(xt-x0) + a2*(xt-x0)*(xt-x1);
+}
+
+function interpolasiLagrange(x, y, xt){
+    let n = x.length;
+    let hasil = 0;
+
+    for(let i=0;i<n;i++){
+        let L = 1;
+        for(let j=0;j<n;j++){
+            if(i !== j){
+                L *= (xt - x[j]) / (x[i] - x[j]);
+            }
+        }
+        hasil += L * y[i];
+    }
+    return hasil;
+}
+
+function hitungInterpolasi(){
+    let x = parseArr(document.getElementById("xdata").value);
+    let y = parseArr(document.getElementById("ydata").value);
+    let xt = parseFloat(document.getElementById("xt").value);
+    let metode = document.getElementById("metode").value;
+
+    if(x.length !== y.length){
+        document.getElementById("output").value = "Jumlah X dan Y harus sama";
+        return;
+    }
+
+    let out = "";
+    let hasil = null;
+
+    if(metode === "linier"){
+        hasil = interpolasiLinier(x, y, xt);
+        out += "Interpolasi Linier\n";
+    }
+    else if(metode === "kuadrat"){
+        hasil = interpolasiKuadrat(x, y, xt);
+        out += "Interpolasi Kuadrat / Polinomial Orde-2\n";
+    }
+    else {
+        hasil = interpolasiLagrange(x, y, xt);
+        out += "Interpolasi Lagrange\n";
+    }
+
+    out += "Hasil f("+xt+") = " + hasil;
+    document.getElementById("output").value = out;
+}
+</script>
+
+</body>
+</html>

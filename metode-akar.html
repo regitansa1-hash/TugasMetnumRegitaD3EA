@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Metode Akar Persamaan</title>
+<style>
+    body {
+        font-family: "Segoe UI", sans-serif;
+        background: #f3f6fa;
+        margin: 0;
+        padding: 0;
+    }
+    header {
+        background: linear-gradient(90deg, #4e73df, #224abe);
+        color: white;
+        padding: 18px;
+        text-align: center;
+        font-size: 24px;
+        font-weight: bold;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .container {
+        max-width: 900px;
+        margin: 30px auto;
+        padding: 20px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+        margin-top: 30px;
+        border-left: 6px solid #4e73df;
+        padding-left: 10px;
+        color: #2e2e2e;
+    }
+    .method-box {
+        background: #f8f9fc;
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 18px;
+        border: 1px solid #dfe3ee;
+    }
+    label {
+        font-weight: bold;
+        display: block;
+        margin-top: 10px;
+    }
+    input, button, textarea {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #c3c6d1;
+        margin-top: 6px;
+        font-size: 15px;
+    }
+    button {
+        background: #4e73df;
+        color: white;
+        border: none;
+        cursor: pointer;
+        transition: 0.25s;
+        font-weight: bold;
+    }
+    button:hover {
+        background: #2e59d9;
+    }
+    textarea {
+        height: 130px;
+    }
+</style>
+</head>
+<body>
+
+<header>Metode Akar Persamaan</header>
+
+<div class="container">
+
+    <h2>Metode Tabel</h2>
+    <div class="method-box">
+        <label>Masukkan fungsi f(x):</label>
+        <input id="tabel_f" placeholder="contoh: x*x - 4">
+
+        <label>Batas awal (a):</label>
+        <input id="tabel_a" type="number">
+
+        <label>Batas akhir (b):</label>
+        <input id="tabel_b" type="number">
+
+        <label>Step:</label>
+        <input id="tabel_step" type="number" value="0.5">
+
+        <button onclick="metodeTabel()">Hitung</button>
+        <textarea id="tabel_output"></textarea>
+    </div>
+
+
+    <h2>Metode Biseksi</h2>
+    <div class="method-box">
+        <label>f(x):</label>
+        <input id="biseksi_f" placeholder="contoh: x*x - 4">
+
+        <label>a:</label>
+        <input id="biseksi_a" type="number">
+
+        <label>b:</label>
+        <input id="biseksi_b" type="number">
+
+        <button onclick="biseksi()">Hitung</button>
+        <textarea id="biseksi_output"></textarea>
+    </div>
+
+
+    <h2>Metode Regula Falsi</h2>
+    <div class="method-box">
+        <label>f(x):</label>
+        <input id="rf_f" placeholder="contoh: x*x - 4">
+
+        <label>a:</label>
+        <input id="rf_a" type="number">
+
+        <label>b:</label>
+        <input id="rf_b" type="number">
+
+        <button onclick="regulaFalsi()">Hitung</button>
+        <textarea id="rf_output"></textarea>
+    </div>
+
+
+    <h2>Metode Newton</h2>
+    <div class="method-box">
+        <label>f(x):</label>
+        <input id="newton_f" placeholder="contoh: x*x - 4">
+
+        <label>Turunan f(x):</label>
+        <input id="newton_df" placeholder="contoh: 2*x">
+
+        <label>x0:</label>
+        <input id="newton_x0" type="number">
+
+        <button onclick="metodeNewton()">Hitung</button>
+        <textarea id="newton_output"></textarea>
+    </div>
+
+
+    <h2>Metode Direct</h2>
+    <div class="method-box">
+        <label>g(x):</label>
+        <input id="direct_g" placeholder="contoh: Math.sqrt(4)">
+
+        <label>x0:</label>
+        <input id="direct_x0" type="number">
+
+        <button onclick="directIter()">Hitung</button>
+        <textarea id="direct_output"></textarea>
+    </div>
+
+</div>
+
+<script>
+function f(expr, x) {
+    return Function("x", "return " + expr)(x);
+}
+
+function metodeTabel(){
+    let exp = document.getElementById("tabel_f").value;
+    let a = parseFloat(document.getElementById("tabel_a").value);
+    let b = parseFloat(document.getElementById("tabel_b").value);
+    let step = parseFloat(document.getElementById("tabel_step").value);
+    let out = "";
+    for(let x=a; x<=b; x+=step){ out += x.toFixed(3)+" | "+f(exp,x)+"\n"; }
+    document.getElementById("tabel_output").value = out;
+}
+
+function biseksi(){
+    let exp = document.getElementById("biseksi_f").value;
+    let a = parseFloat(document.getElementById("biseksi_a").value);
+    let b = parseFloat(document.getElementById("biseksi_b").value);
+    let out="";
+    for(let i=0;i<20;i++){
+        let c=(a+b)/2;
+        if(f(exp,a)*f(exp,c)<0) b=c; else a=c;
+        out += `Iter-${i+1}: ${c}\n`;
+    }
+    document.getElementById("biseksi_output").value = out;
+}
+
+function regulaFalsi(){
+    let exp=document.getElementById("rf_f").value;
+    let a=parseFloat(document.getElementById("rf_a").value);
+    let b=parseFloat(document.getElementById("rf_b").value);
+    let out="";
+    for(let i=0;i<20;i++){
+        let fa=f(exp,a), fb=f(exp,b);
+        let c=(a*fb - b*fa)/(fb-fa);
+        if(f(exp,a)*f(exp,c)<0) b=c; else a=c;
+        out += `Iter-${i+1}: ${c}\n`;
+    }
+    document.getElementById("rf_output").value = out;
+}
+
+function metodeNewton(){
+    let fx=document.getElementById("newton_f").value;
+    let dfx=document.getElementById("newton_df").value;
+    let x=parseFloat(document.getElementById("newton_x0").value);
+    let out="";
+    for(let i=0;i<20;i++){
+        x = x - f(fx,x)/f(dfx,x);
+        out+=`Iter-${i+1}: ${x}\n`;
+    }
+    document.getElementById("newton_output").value = out;
+}
+
+function directIter(){
+    let gx=document.getElementById("direct_g").value;
+    let x=parseFloat(document.getElementById("direct_x0").value);
+    let out="";
+    for(let i=0;i<20;i++){
+        x = f(gx,x);
+        out+=`Iter-${i+1}: ${x}\n`;
+    }
+    document.getElementById("direct_output").value = out;
+}
+</script>
+
+</body>
+</html>

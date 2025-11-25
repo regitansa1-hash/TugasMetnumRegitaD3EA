@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Integrasi Numerik</title>
+  <style>
+    :root{
+      --accent:#0b76d1;
+      --bg:#f6f8fb;
+      --card:#ffffff;
+    }
+    body{
+      margin:0; padding:0; font-family:Arial, sans-serif; background:var(--bg);
+    }
+    header{
+      background:linear-gradient(135deg,#0b76d1,#1d91e3);
+      color:#fff; padding:20px; text-align:center; font-size:24px; font-weight:600;
+    }
+    .container{
+      max-width:600px; margin:30px auto; background:var(--card);
+      padding:25px; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.1);
+    }
+    label{font-weight:600; display:block; margin-top:15px;}
+    input,select{
+      width:100%; padding:10px; margin-top:5px;
+      border:1px solid #ccc; border-radius:6px; font-size:15px;
+    }
+    button{
+      width:100%; margin-top:25px; padding:12px;
+      background:var(--accent); color:#fff; border:none;
+      font-size:17px; border-radius:8px; cursor:pointer;
+    }
+    #output{
+      margin-top:25px; padding:15px; background:#eef5ff;
+      border-left:4px solid var(--accent); border-radius:6px;
+      font-size:16px;
+      white-space:pre-line;
+    }
+  </style>
+</head>
+<body>
+<header>Integrasi Numerik</header>
+<div class="container">
+  <label>Pilih Metode</label>
+  <select id="method">
+    <option value="trap1">Trapesium 1 Pias</option>
+    <option value="trapN">Trapesium Banyak Pias</option>
+    <option value="simp13_1">Simpson 1/3 1 Pias</option>
+    <option value="simp13_N">Simpson 1/3 Banyak Pias</option>
+    <option value="simp38_N">Simpson 3/8 Banyak Pias</option>
+  </select>
+
+  <label>f(x)</label>
+  <input id="fx" placeholder="misal: x*x + 2*x + 1">
+
+  <label>Batas a</label>
+  <input id="a" type="number" step="any">
+
+  <label>Batas b</label>
+  <input id="b" type="number" step="any">
+
+  <label>Jumlah pias (n) — khusus metode banyak pias</label>
+  <input id="n" type="number" step="1">
+
+  <button onclick="hitung()">Hitung</button>
+  <div id="output"></div>
+</div>
+
+<script>
+function f(evalStr,x){ return Function("x","return "+evalStr)(x); }
+
+function hitung(){
+  let m = document.getElementById("method").value;
+  let fx = document.getElementById("fx").value;
+  let a = parseFloat(document.getElementById("a").value);
+  let b = parseFloat(document.getElementById("b").value);
+  let n = parseInt(document.getElementById("n").value);
+  let h, sum, result;
+
+  if(m === "trap1"){
+    result = (b-a) * ( f(fx,a) + f(fx,b) ) / 2;
+  }
+
+  else if(m === "trapN"){
+    h = (b-a)/n;
+    sum = f(fx,a) + f(fx,b);
+    for(let i=1;i<n;i++) sum += 2*f(fx,a+i*h);
+    result = h * sum / 2;
+  }
+
+  else if(m === "simp13_1"){
+    let mid = (a+b)/2;
+    result = (b-a)/6 * ( f(fx,a) + 4*f(fx,mid) + f(fx,b) );
+  }
+
+  else if(m === "simp13_N"){
+    if(n % 2 !== 0){
+      document.getElementById("output").innerText = "Simpson 1/3 banyak pias harus n genap.";
+      return;
+    }
+    h = (b-a)/n;
+    sum = f(fx,a) + f(fx,b);
+    for(let i=1;i<n;i++){
+      sum += f(fx,a+i*h) * (i%2===0 ? 2 : 4);
+    }
+    result = h/3 * sum;
+  }
+
+  else if(m === "simp38_N"){
+    if(n % 3 !== 0){
+      document.getElementById("output").innerText = "Simpson 3/8 banyak pias harus n kelipatan 3.";
+      return;
+    }
+    h = (b-a)/n;
+    sum = f(fx,a) + f(fx,b);
+    for(let i=1;i<n;i++){
+      sum += f(fx,a+i*h) * ( (i%3===0) ? 2 : 3 );
+    }
+    result = 3*h/8 * sum;
+  }
+
+  document.getElementById("output").innerText = "Hasil: " + result;
+}
+</script>
+</body>
+</html>

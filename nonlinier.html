@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Persamaan Nonlinier Simultan</title>
+
+<style>
+    body {
+        font-family: "Segoe UI", sans-serif;
+        background: #f3f6fa;
+        margin: 0;
+        padding: 0;
+    }
+
+    header {
+        background: linear-gradient(90deg, #4e73df, #224abe);
+        color: white;
+        padding: 18px;
+        text-align: center;
+        font-size: 24px;
+        font-weight: bold;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    .container {
+        max-width: 900px;
+        margin: 30px auto;
+        padding: 20px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+        margin-top: 30px;
+        border-left: 6px solid #4e73df;
+        padding-left: 10px;
+        color: #2e2e2e;
+    }
+
+    .method-box {
+        background: #f8f9fc;
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 22px;
+        border: 1px solid #dfe3ee;
+    }
+
+    label {
+        font-weight: bold;
+        display: block;
+        margin-top: 10px;
+    }
+
+    input, button, textarea {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #c3c6d1;
+        margin-top: 6px;
+        font-size: 15px;
+    }
+
+    button {
+        background: #4e73df;
+        color: white;
+        border: none;
+        cursor: pointer;
+        transition: 0.25s;
+        font-weight: bold;
+        margin-top: 10px;
+    }
+
+    button:hover {
+        background: #2e59d9;
+    }
+
+    .result {
+        background: #eef3f8;
+        padding: 15px;
+        border-radius: 10px;
+        white-space: pre-wrap;
+        margin-top: 15px;
+        min-height: 160px;
+        border: 1px solid #d9e1ec;
+    }
+</style>
+</head>
+
+<body>
+
+<header>Persamaan Nonlinier Simultan</header>
+
+<div class="container">
+
+    <h2>Persamaan</h2>
+    <div class="method-box">
+        <label>f1(x,y) = 0</label>
+        <input id="f1" placeholder="misal: x*x + y*y - 4">
+
+        <label>f2(x,y) = 0</label>
+        <input id="f2" placeholder="misal: x - y*y + 1">
+    </div>
+
+    <h2>Direct Iteration (Fixed Point)</h2>
+    <div class="method-box">
+        <label>g1(x,y)</label>
+        <input id="g1" placeholder="misal: Math.sqrt(4 - y*y)">
+
+        <label>g2(x,y)</label>
+        <input id="g2" placeholder="misal: Math.sqrt(x + 1)">
+    </div>
+
+    <h2>Parameter Iterasi</h2>
+    <div class="method-box">
+        <label>x0</label><input id="x0" value="1">
+        <label>y0</label><input id="y0" value="1">
+        <label>Maks Iterasi</label><input id="iter" value="20">
+        <label>Toleransi</label><input id="tol" value="0.0001">
+    </div>
+
+    <div class="method-box">
+        <button onclick="runDirect()">Jalankan Direct Iteration</button>
+        <button onclick="runNewton()">Jalankan Newton Iteration</button>
+    </div>
+
+    <h2>Output</h2>
+    <div class="result" id="out">Belum ada output.</div>
+
+</div> <!-- container -->
+
+
+<script>
+// Eval ekspresi matematika
+function evalExpr(expr, x, y){
+    return Function("x","y",`with(Math){ return ${expr}; }`)(x,y);
+}
+
+// Turunan numerik untuk Newton
+function dfdx(f, x, y){
+    let h=1e-6;
+    return (evalExpr(f, x+h, y) - evalExpr(f, x-h, y)) / (2*h);
+}
+function dfdy(f, x, y){
+    let h=1e-6;
+    return (evalExpr(f, x, y+h) - evalExpr(f, x, y-h)) / (2*h);
+}
+
+// ------------------------------------------------
+// DIRECT ITERATION
+// ------------------------------------------------
+function runDirect(){
+    let g1=document.getElementById("g1").value;
+    let g2=document.getElementById("g2").value;
+
+    let x=parseFloat(document.getElementById("x0").value);
+    let y=parseFloat(document.getElementById("y0").value);
+    let N=parseInt(document.getElementById("iter").value);
+    let tol=parseFloat(document.getElementById("tol").value);
+
+    let out="";
+
+    for(let k=1;k<=N;k++){
+        let xnew=evalExpr(g1,x,y);
+        let ynew=evalExpr(g2,x,y);
+
+        let err=Math.max(Math.abs(xnew-x), Math.abs(ynew-y));
+
+        out+=`Iterasi ${k}:\n`;
+        out+=`   x = ${xnew}\n`;
+        out+=`   y = ${ynew}\n`;
+        out+=`   error = ${err}\n\n`;
+
+        if(err < tol){
+            out+="Konvergen.";
+            document.getElementById("out").textContent=out;
+            return;
+        }
+
+        x=xnew; y=ynew;
+    }
+    out+="Tidak konvergen.";
+    document.getElementById("out").textContent=out;
+}
+
+// ------------------------------------------------
+// NEWTON ITERATION
+// ------------------------------------------------
+function runNewton(){
+    let f1=document.getElementById("f1").value;
+    let f2=document.getElementById("f2").value;
+
+    let x=parseFloat(document.getElementById("x0").value);
+    let y=parseFloat(document.getElementById("y0").value);
+    let N=parseInt(document.getElementById("iter").value);
+    let tol=parseFloat(document.getElementById("tol").value);
+
+    let out="";
+
+    for(let k=1;k<=N;k++){
+        let F1=evalExpr(f1,x,y);
+        let F2=evalExpr(f2,x,y);
+
+        let a=dfdx(f1,x,y);
+        let b=dfdy(f1,x,y);
+        let c=dfdx(f2,x,y);
+        let d=dfdy(f2,x,y);
+
+        let det = a*d - b*c;
+        if(Math.abs(det) < 1e-12){
+            document.getElementById("out").textContent="Jacobian singular (det≈0). Newton gagal.";
+            return;
+        }
+
+        let dx = (-d*F1 + b*F2)/det;
+        let dy = ( c*F1 - a*F2)/det;
+
+        let xnew=x+dx;
+        let ynew=y+dy;
+
+        let err=Math.max(Math.abs(dx), Math.abs(dy));
+
+        out+=`Iterasi ${k}:\n`;
+        out+=`   x = ${xnew}\n`;
+        out+=`   y = ${ynew}\n`;
+        out+=`   error = ${err}\n\n`;
+
+        if(err < tol){
+            out+="Konvergen.";
+            document.getElementById("out").textContent=out;
+            return;
+        }
+
+        x=xnew; y=ynew;
+    }
+
+    out+="Tidak konvergen.";
+    document.getElementById("out").textContent=out;
+}
+</script>
+
+</body>
+</html>

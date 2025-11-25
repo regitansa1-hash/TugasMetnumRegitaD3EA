@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SPL — Sistem Persamaan Linier</title>
+  <style>
+    :root{--primary:#4e73df;--bg:#f3f6fa}
+    body{margin:0;font-family:Segoe UI,Roboto,Arial;background:var(--bg)}
+    header{background:linear-gradient(90deg,var(--primary),#224abe);color:#fff;padding:18px;text-align:center;font-weight:700}
+    .wrap{max-width:980px;margin:28px auto;padding:18px}
+    .card{background:#fff;padding:16px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,0.06)}
+    label{display:block;margin-top:10px;font-weight:600}
+    textarea,input,button,select{width:100%;padding:10px;border-radius:8px;border:1px solid #d0d6e6;margin-top:8px;font-size:14px}
+    .row{display:flex;gap:10px}
+    .col{flex:1}
+    button{background:var(--primary);color:#fff;border:0;cursor:pointer;font-weight:700}
+    pre{background:#0f1724;color:#e6eef8;padding:12px;border-radius:8px;overflow:auto;margin-top:12px}
+    .note{color:#666;font-size:13px;margin-top:6px}
+    @media(max-width:720px){.row{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <header>SPL — Sistem Persamaan Linier</header>
+  <main class="wrap">
+    <div class="card">
+      <a href="../index.html">← Kembali</a>
+      <h2>Masukkan matriks augmented (baris per baris, elemen dipisah spasi)</h2>
+      <label>Contoh 2 persamaan: <small>"3 2 5" (artinya 3x + 2y = 5)</small></label>
+      <textarea id="mat" rows="6">3 2 5
+1 -1 2</textarea>
+
+      <div class="row" style="margin-top:12px">
+        <div class="col"><button id="btn-gauss">Eliminasi Gauss</button></div>
+        <div class="col"><button id="btn-gaussj">Gauss-Jordan (RREF)</button></div>
+      </div>
+
+      <div style="height:12px"></div>
+
+      <h3>Metode Iteratif</h3>
+      <label>Iterasi maksimum</label>
+      <input id="maxit" type="number" value="100">
+      <label>Toleransi (eps)</label>
+      <input id="eps" value="1e-6">
+
+      <div class="row" style="margin-top:8px">
+        <div class="col"><button id="btn-jacobi">Jacobi</button></div>
+        <div class="col"><button id="btn-gs">Gauss-Seidel</button></div>
+      </div>
+
+      <div class="note">Catatan: Untuk Jacobi/Gauss-Seidel, idealnya matriks koefisien dominan diagonal. Program akan memberi peringatan bila tidak dominan.</div>
+
+      <pre id="out">Hasil akan tampil di sini</pre>
+    </div>
+  </main>
+
+  <script>
+    function parseMatrix(text){
+      try{
+        const rows = text.trim().split('\n').map(r=>r.trim()).filter(Boolean).map(r=>r.split(/\s+/).map(Number));
+        const m = rows.length; if(m===0) throw new Error('Matriks kosong');
+        const n = rows[0].length; for(const row of rows) if(row.length!==n) throw new Error('Baris tidak sama panjang');
+        return rows;
+      }catch(e){throw e}
+    }
+
+    function isDiagonallyDominant(A){
+      for(let i=0;i<A.length;i++){
+        let diag = Math.abs(A[i][i]);
+        let rowSum = 0; for(let j=0;j<A.length;j++) if(j!==i) rowSum += Math.abs(A[i][j]);
+        if(diag < rowSum) return false;
+      }
+      return true;
+    }
+
+    function gaussElim(A){
+      // A is augmented m x (m+1)
+      const m = A.length; const n = A[0].length;
+      // forward elimination
+      for(let k=0;k<m;k++){
+        // pivoting (partial)
+        let maxRow = k; for(let i=k+1;i<m;i++) if(Math.abs(A[i][k])>Math.abs(A[maxRow][k])) maxRow=i;
+        if(Math.abs(A[maxRow][k])<1e-12) throw new Error('Pivot nol; sistem mungkin singular atau perlu pivoting lebih canggih');
+        [A[k],A[maxRow]] = [A[maxRow],A[k]];
+        const pivot = A[k][k];
+        for(let i=k+1;i<m;i++){
+          const f = A[i][k]/pivot;
+          for(let j=k;j<n;j++) A[i][j] -= f*A[k][j];
+        }
+      }
+      // back substitution
+      const x = new Array(m).fill(0);
+      for(let i=m-1;i>=0;i--){
+        let s = A[i][n-1];
+        for(let j=i+1;j<m;j++) s -= A[i][j]*x[j];
+        x[i] = s / A[i][i];
+      }
+      return x;
+    }
+
+    function gaussJordan(A){
+      const m = A.length; const n = A[0].length;
+      // make copy
+      for(let i=0;i<m;i++){
+        // pivoting
+        let maxRow = i; for(let r=i+1;r<m;r++) if(Math.abs(A[r][i])>Math.abs(A[maxRow][i])) maxRow=r;
+        if(Math.abs(A[maxRow][i])<1e-12) throw new Error('Pivot nol; sistem mungkin singular');
+        [A[i],A[maxRow]] = [A[maxRow],A[i]];
+        const piv = A[i][i];
+        for(let j=0;j<n;j++) A[i][j] /= piv;
+        for(let r=0;r<m;r++) if(r!==i){ const factor = A[r][i]; for(let c=0;c<n;c++) A[r][c] -= factor*A[i][c]; }
+      }
+      // solution is last column
+      return A.map(r=>r[n-1]);
+    }
+
+    function jacobiSolve(Aug, maxit, eps){
+      const m = Aug.length; const n = Aug[0].length;
+      const A = Aug.map(r=>r.slice(0,n-1)); const b = Aug.map(r=>r[n-1]);
+      const x = new Array(m).fill(0);
+      const xnew = new Array(m).fill(0);
+      for(let it=0; it<maxit; it++){
+        for(let i=0;i<m;i++){
+          let s = b[i];
+          for(let j=0;j<m;j++) if(j!==i) s -= A[i][j]*x[j];
+          xnew[i] = s / A[i][i];
+        }
+        let err = 0; for(let i=0;i<m;i++) err = Math.max(err, Math.abs(xnew[i]-x[i] || 0));
+        for(let i=0;i<m;i++) x[i]=xnew[i];
+        if(err<=eps) return {x,iter:it+1};
+      }
+      return {x,iter:maxit,converged:false};
+    }
+
+    function gaussSeidelSolve(Aug, maxit, eps){
+      const m = Aug.length; const n = Aug[0].length;
+      const A = Aug.map(r=>r.slice(0,n-1)); const b = Aug.map(r=>r[n-1]);
+      const x = new Array(m).fill(0);
+      for(let it=0; it<maxit; it++){
+        let err = 0;
+        for(let i=0;i<m;i++){
+          let s = b[i];
+          for(let j=0;j<m;j++) if(j!==i) s -= A[i][j]*x[j];
+          const xi_new = s / A[i][i];
+          err = Math.max(err, Math.abs(xi_new - x[i]));
+          x[i] = xi_new;
+        }
+        if(err<=eps) return {x,iter:it+1};
+      }
+      return {x,iter:maxit,converged:false};
+    }
+
+    // event handlers
+    document.getElementById('btn-gauss').addEventListener('click', ()=>{
+      const out = document.getElementById('out'); out.textContent='...';
+      try{
+        const A = parseMatrix(document.getElementById('mat').value);
+        if(A[0].length !== A.length+1) throw new Error('Matriks augmented harus memiliki kolom = baris + 1');
+        const sol = gaussElim(A.map(r=>r.slice()));
+        out.textContent = 'Solusi (Gauss):\n' + sol.map((v,i)=>`x${i+1} = ${v}`).join('\n');
+      }catch(e){ out.textContent = 'Error: '+e.message }
+    });
+
+    document.getElementById('btn-gaussj').addEventListener('click', ()=>{
+      const out = document.getElementById('out'); out.textContent='...';
+      try{
+        const A = parseMatrix(document.getElementById('mat').value);
+        if(A[0].length !== A.length+1) throw new Error('Matriks augmented harus memiliki kolom = baris + 1');
+        const sol = gaussJordan(A.map(r=>r.slice()));
+        out.textContent = 'Solusi (Gauss-Jordan RREF):\n' + sol.map((v,i)=>`x${i+1} = ${v}`).join('\n');
+      }catch(e){ out.textContent = 'Error: '+e.message }
+    });
+
+    document.getElementById('btn-jacobi').addEventListener('click', ()=>{
+      const out = document.getElementById('out'); out.textContent='...';
+      try{
+        const Aug = parseMatrix(document.getElementById('mat').value);
+        const m = Aug.length; if(Aug[0].length!==m+1) throw new Error('Matriks augmented harus memiliki kolom = baris + 1');
+        const maxit = parseInt(document.getElementById('maxit').value,10) || 100;
+        const eps = parseFloat(document.getElementById('eps').value) || 1e-6;
+        if(!isDiagonallyDominant(Aug.map(r=>r.slice(0,m)))) out.textContent = 'Peringatan: Matriks bukan dominan diagonal — solusi iteratif mungkin tidak konvergen.\nTekan lagi untuk mencoba.';
+        const res = jacobiSolve(Aug, maxit, eps);
+        if(res.converged===false) out.textContent += '\nHasil (Jacobi) setelah max iter:\n' + res.x.map((v,i)=>`x${i+1} = ${v}`).join('\n') + `\n(iter=${res.iter}, tidak terkonvergensi menurut eps)`;
+        else out.textContent += '\nHasil (Jacobi):\n' + res.x.map((v,i)=>`x${i+1} = ${v}`).join('\n') + `\n(iter=${res.iter})`;
+      }catch(e){ out.textContent = 'Error: '+e.message }
+    });
+
+    document.getElementById('btn-gs').addEventListener('click', ()=>{
+      const out = document.getElementById('out'); out.textContent='...';
+      try{
+        const Aug = parseMatrix(document.getElementById('mat').value);
+        const m = Aug.length; if(Aug[0].length!==m+1) throw new Error('Matriks augmented harus memiliki kolom = baris + 1');
+        const maxit = parseInt(document.getElementById('maxit').value,10) || 100;
+        const eps = parseFloat(document.getElementById('eps').value) || 1e-6;
+        if(!isDiagonallyDominant(Aug.map(r=>r.slice(0,m)))) out.textContent = 'Peringatan: Matriks bukan dominan diagonal — solusi iteratif mungkin tidak konvergen.\nTekan lagi untuk mencoba.';
+        const res = gaussSeidelSolve(Aug, maxit, eps);
+        if(res.converged===false) out.textContent += '\nHasil (Gauss-Seidel) setelah max iter:\n' + res.x.map((v,i)=>`x${i+1} = ${v}`).join('\n') + `\n(iter=${res.iter}, tidak terkonvergensi menurut eps)`;
+        else out.textContent += '\nHasil (Gauss-Seidel):\n' + res.x.map((v,i)=>`x${i+1} = ${v}`).join('\n') + `\n(iter=${res.iter})`;
+      }catch(e){ out.textContent = 'Error: '+e.message }
+    });
+
+  </script>
+</body>
+</html>

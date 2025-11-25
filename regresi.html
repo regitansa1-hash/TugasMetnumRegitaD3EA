@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Regresi Linier, Nonlinier, Polinomial</title>
+<style>
+    body {
+        font-family: "Segoe UI", sans-serif;
+        background: #f3f6fa;
+        margin: 0;
+        padding: 0;
+    }
+    header {
+        background: linear-gradient(90deg, #4e73df, #224abe);
+        color: white;
+        padding: 18px;
+        text-align: center;
+        font-size: 24px;
+        font-weight: bold;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .container {
+        max-width: 900px;
+        margin: 30px auto;
+        padding: 20px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+        margin-top: 25px;
+        border-left: 6px solid #4e73df;
+        padding-left: 10px;
+        color: #2e2e2e;
+    }
+    label {
+        font-weight: bold;
+        display: block;
+        margin-top: 12px;
+    }
+    input, button, textarea, select {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #c3c6d1;
+        margin-top: 6px;
+        font-size: 15px;
+    }
+    button {
+        background: #4e73df;
+        color: white;
+        border: none;
+        cursor: pointer;
+        transition: 0.25s;
+        font-weight: bold;
+        margin-top: 15px;
+    }
+    button:hover {
+        background: #2e59d9;
+    }
+    textarea {
+        height: 120px;
+    }
+</style>
+</head>
+<body>
+
+<header>Regresi Linier, Nonlinier, Polinomial</header>
+
+<div class="container">
+
+    <h2>Input Data</h2>
+    <label>Data X (pisahkan dengan koma)</label>
+    <input id="dataX" placeholder="misal: 1,2,3,4,5">
+
+    <label>Data Y (pisahkan dengan koma)</label>
+    <input id="dataY" placeholder="misal: 2,4,5,4,5">
+
+    <h2>Pilih Metode Regresi</h2>
+    <select id="method">
+        <option value="linear">Regresi Linier</option>
+        <option value="nonlinear">Regresi Nonlinier (Eksponensial)</option>
+        <option value="poly">Regresi Polinomial Orde-2</option>
+    </select>
+
+    <button onclick="runRegresi()">Hitung</button>
+
+    <h2>Hasil</h2>
+    <div id="output">Belum ada output.</div>
+
+</div>
+
+<script>
+function parseData(id){
+    return document.getElementById(id).value.split(',').map(Number);
+}
+
+function runRegresi(){
+    let x = parseData('dataX');
+    let y = parseData('dataY');
+    let m = document.getElementById('method').value;
+
+    if(x.length !== y.length){
+        document.getElementById('output').textContent = "Jumlah data X dan Y harus sama";
+        return;
+    }
+
+    if(m === 'linear') runLinear(x, y);
+    if(m === 'nonlinear') runNonlinear(x, y);
+    if(m === 'poly') runPoly(x, y);
+}
+
+// --- REGRESI LINIER ---
+function runLinear(x, y){
+    let n = x.length;
+    let sx = 0, sy = 0, sxy = 0, sx2 = 0;
+
+    for(let i=0; i<n; i++){
+        sx += x[i];
+        sy += y[i];
+        sxy += x[i]*y[i];
+        sx2 += x[i]*x[i];
+    }
+
+    let m = (n*sxy - sx*sy) / (n*sx2 - sx*sx);
+    let c = (sy - m*sx) / n;
+
+    document.getElementById('output').textContent = `y = ${m.toFixed(4)} x + ${c.toFixed(4)}`;
+}
+
+// --- REGRESI NONLINIER (Eksponensial y = a * e^(b x)) ---
+function runNonlinear(x, y){
+    let lnY = y.map(v => Math.log(v));
+    let n = x.length;
+    let sx = 0, sy = 0, sxy = 0, sx2 = 0;
+
+    for(let i=0; i<n; i++){
+        sx += x[i];
+        sy += lnY[i];
+        sxy += x[i]*lnY[i];
+        sx2 += x[i]*x[i];
+    }
+
+    let b = (n*sxy - sx*sy) / (n*sx2 - sx*sx);
+    let lnA = (sy - b*sx) / n;
+    let a = Math.exp(lnA);
+
+    document.getElementById('output').textContent = `y = ${a.toFixed(4)} e^(${b.toFixed(4)} x)`;
+}
+
+// --- REGRESI POLINOMIAL ORDE-2: y = ax² + bx + c ---
+function runPoly(x, y){
+    let n = x.length;
+
+    let sx=0, sx2=0, sx3=0, sx4=0;
+    let sy=0, sxy=0, sx2y=0;
+
+    for(let i=0; i<n; i++){
+        let xi = x[i], yi = y[i];
+        let xi2 = xi*xi;
+
+        sx += xi;
+        sx2 += xi2;
+        sx3 += xi2*xi;
+        sx4 += xi2*xi2;
+
+        sy += yi;
+        sxy += xi*yi;
+        sx2y += xi2*yi;
+    }
+
+    let D  = n*(sx2*sx4 - sx3*sx3) - sx*(sx*sx4 - sx2*sx3) + sx2*(sx*sx3 - sx2*sx2);
+    let Da = sy*(sx2*sx4 - sx3*sx3) - sx*(sxy*sx4 - sx3*sx2y) + sx2*(sxy*sx3 - sx2*sx2y);
+    let Db = n*(sxy*sx4 - sx3*sx2y) - sy*(sx*sx4 - sx2*sx3) + sx2*(sx*sx2y - sxy*sx2);
+    let Dc = n*(sx2*sx2y - sxy*sx3) - sx*(sx*sx2y - sxy*sx2) + sy*(sx*sx3 - sx2*sx2);
+
+    let a = Da/D;
+    let b = Db/D;
+    let c = Dc/D;
+
+    document.getElementById('output').textContent = `y = ${a.toFixed(4)} x² + ${b.toFixed(4)} x + ${c.toFixed(4)}`;
+}
+</script>
+
+</body>
+</html>

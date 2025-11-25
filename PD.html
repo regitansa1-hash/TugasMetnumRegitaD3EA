@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Persamaan Diferensial</title>
+
+<style>
+    body {
+        font-family: "Segoe UI", sans-serif;
+        background: #f3f6fa;
+        margin: 0;
+        padding: 0;
+    }
+    header {
+        background: linear-gradient(90deg, #4e73df, #224abe);
+        color: white;
+        padding: 18px;
+        text-align: center;
+        font-size: 24px;
+        font-weight: bold;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .container {
+        max-width: 900px;
+        margin: 30px auto;
+        padding: 20px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+        margin-top: 25px;
+        border-left: 6px solid #4e73df;
+        padding-left: 10px;
+        color: #2e2e2e;
+    }
+    label {
+        font-weight: bold;
+        display: block;
+        margin-top: 10px;
+    }
+    input, select, button, textarea {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #c3c6d1;
+        margin-top: 6px;
+        font-size: 15px;
+    }
+    button {
+        background: #4e73df;
+        color: white;
+        border: none;
+        cursor: pointer;
+        transition: 0.25s;
+        font-weight: bold;
+        margin-top: 15px;
+    }
+    button:hover { background: #2e59d9; }
+    textarea { height: 180px; }
+</style>
+</head>
+
+<body>
+
+<header>Metode Persamaan Diferensial</header>
+
+<div class="container">
+
+    <h2>Input Persamaan</h2>
+
+    <label>f(x,y) = dy/dx =</label>
+    <input id="fx" placeholder="misal: x + y">
+
+    <label>x₀</label>
+    <input id="x0" value="0">
+
+    <label>y₀</label>
+    <input id="y0" value="1">
+
+    <label>h (step)</label>
+    <input id="h" value="0.1">
+
+    <label>x akhir</label>
+    <input id="xEnd" value="1">
+
+    <label>Metode</label>
+    <select id="method">
+        <option value="euler">Euler</option>
+        <option value="eulerMod">Euler Modifikasi (Heun)</option>
+        <option value="rk4">Runge Kutta 4</option>
+    </select>
+
+    <button onclick="solve()">Hitung</button>
+
+    <h2>Output</h2>
+    <textarea id="output" readonly>Belum ada output...</textarea>
+
+</div>
+
+
+<script>
+function f(expr, x, y){
+    return Function("x","y",`with(Math){ return ${expr}; }`)(x,y);
+}
+
+function solve(){
+    let fx = document.getElementById("fx").value;
+
+    let x = parseFloat(document.getElementById("x0").value);
+    let y = parseFloat(document.getElementById("y0").value);
+    let h = parseFloat(document.getElementById("h").value);
+    let xEnd = parseFloat(document.getElementById("xEnd").value);
+    let method = document.getElementById("method").value;
+
+    let out = "";
+    
+    while(x < xEnd + 1e-12){
+
+        out += `x = ${x.toFixed(5)}, y = ${y.toFixed(5)}\n`;
+
+        if(method === "euler"){
+            y = y + h * f(fx, x, y);
+        }
+
+        else if(method === "eulerMod"){
+            let k1 = f(fx, x, y);
+            let k2 = f(fx, x + h, y + h*k1);
+            y = y + (h/2) * (k1 + k2);
+        }
+
+        else if(method === "rk4"){
+            let k1 = f(fx, x, y);
+            let k2 = f(fx, x + h/2, y + h*k1/2);
+            let k3 = f(fx, x + h/2, y + h*k2/2);
+            let k4 = f(fx, x + h, y + h*k3);
+
+            y = y + (h/6)*(k1 + 2*k2 + 2*k3 + k4);
+        }
+
+        x += h;
+    }
+
+    document.getElementById("output").value = out;
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aplikasi Numerik</title>
+<style>
+    body {
+        margin: 0;
+        font-family: "Segoe UI", sans-serif;
+        background: #f0f0f0;
+    }
+    header {
+        background: linear-gradient(90deg, #4e73df, #224abe);
+        color: white;
+        padding: 20px;
+        text-align: center;
+        font-size: 26px;
+        font-weight: bold;
+        letter-spacing: 1px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .container {
+        max-width: 900px;
+        margin: 40px auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 20px;
+    }
+    .menu-card {
+        background: white;
+        padding: 20px;
+        border-radius: 14px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        transition: 0.25s;
+        cursor: pointer;
+        border-left: 6px solid #4e73df;
+    }
+    .menu-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 6px 14px rgba(0,0,0,0.18);
+    }
+    .title {
+        font-size: 19px;
+        font-weight: bold;
+        margin-bottom: 10px;
+        color: #2e2e2e;
+    }
+    .desc {
+        font-size: 15px;
+        color: #555;
+    }
+</style>
+</head>
+<body>
+
+<header>
+    MENU METODE NUMERIK
+</header>
+
+<div class="container">
+    <div class="menu-card" onclick="openWindow('metode-akar.html')">
+        <div class="title">Metode Akar Persamaan</div>
+        <div class="desc">Tabel, Biseksi, Regula Falsi, Newton, Direct</div>
+    </div>
+
+    <div class="menu-card" onclick="openWindow('spl.html')">
+        <div class="title">Sistem Persamaan Linier</div>
+        <div class="desc">Gauss, Gauss-Jordan, Jacobi, Gauss-Seidel</div>
+    </div>
+
+    <div class="menu-card" onclick="openWindow('nonlinier.html')">
+        <div class="title">Persamaan Nonlinier Simultan</div>
+        <div class="desc">Direct Iteration, Newton Iteration</div>
+    </div>
+
+    <div class="menu-card" onclick="openWindow('regresi.html')">
+        <div class="title">Regresi</div>
+        <div class="desc">Regresi Linier, Nonlinier, Polinomial</div>
+    </div>
+
+    <div class="menu-card" onclick="openWindow('interpolasi.html')">
+        <div class="title">Interpolasi</div>
+        <div class="desc">Linier, Kuadrat/Polinomial, Lagrange</div>
+    </div>
+
+    <div class="menu-card" onclick="openWindow('integrasi.html')">
+        <div class="title">Integrasi Numerik</div>
+        <div class="desc">Trapesium Satu Pias, Trapesium Banyak Pias, Simpson 1/3 Pias, Simpson 1/3 Banyak Pias, Simpson 3/8 Banyak Pias</div>
+    </div>
+
+    <div class="menu-card" onclick="openWindow('PD.html')">
+        <div class="title">Persamaan Difrensial</div>
+        <div class="desc">Metode Euler, Metode Euler di Modifikasi, Range Kutta</div>
+    </div>
+</div>
+
+<script>
+function openWindow(url){
+    window.open(url, '_blank');
+}
+</script>
+
+</body>
+</html>
